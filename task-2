@@ -1,0 +1,109 @@
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.util.Scanner;
+
+public class Task2_JDBCDemo {
+
+    static final String DB_URL = "jdbc:mysql://localhost:3306/Employee?useSSL=false&serverTimezone=UTC";
+    static final String DB_USER = "root";
+    static final String DB_PASSWORD = "your_password";
+
+    public static void main(String[] args) {
+
+        try (Connection conn = DriverManager.getConnection(DB_URL, DB_USER, DB_PASSWORD)) {
+            System.out.println("Connected to MySQL database successfully!");
+
+            Scanner sc = new Scanner(System.in);
+            boolean running = true;
+
+            while (running) {
+                System.out.println("\n1. Insert Record");
+                System.out.println("2. Retrieve All Records");
+                System.out.println("3. Retrieve Record by ID");
+                System.out.println("4. Exit");
+                System.out.print("Enter choice: ");
+                int choice = sc.nextInt();
+
+                switch (choice) {
+                    case 1:
+                        System.out.print("Enter Name: ");
+                        String name = sc.next();
+                        System.out.print("Enter Phone Number: ");
+                        String phone = sc.next();
+                        insertRecord(conn, name, phone);
+                        break;
+
+                    case 2:
+                        retrieveAllRecords(conn);
+                        break;
+
+                    case 3:
+                        System.out.print("Enter ID to search: ");
+                        int id = sc.nextInt();
+                        retrieveRecordById(conn, id);
+                        break;
+
+                    case 4:
+                        running = false;
+                        break;
+
+                    default:
+                        System.out.println("Invalid choice, try again.");
+                }
+            }
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
+    static void insertRecord(Connection conn, String name, String phone) {
+        String sql = "INSERT INTO Details (Name, PhoneNumber) VALUES (?, ?)";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, name);
+            ps.setString(2, phone);
+            ps.executeUpdate();
+            System.out.println("Record inserted successfully.");
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
+    static void retrieveAllRecords(Connection conn) {
+        String sql = "SELECT ID, Name, PhoneNumber FROM Details";
+        try (Statement st = conn.createStatement();
+             ResultSet rs = st.executeQuery(sql)) {
+
+            System.out.println("\nID\tName\t\tPhone Number");
+            while (rs.next()) {
+                System.out.println(rs.getInt("ID") + "\t" +
+                        rs.getString("Name") + "\t\t" +
+                        rs.getString("PhoneNumber"));
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
+    static void retrieveRecordById(Connection conn, int id) {
+        String sql = "SELECT ID, Name, PhoneNumber FROM Details WHERE ID = ?";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, id);
+            ResultSet rs = ps.executeQuery();
+
+            if (rs.next()) {
+                System.out.println("ID: " + rs.getInt("ID"));
+                System.out.println("Name: " + rs.getString("Name"));
+                System.out.println("Phone Number: " + rs.getString("PhoneNumber"));
+            } else {
+                System.out.println("No record found with ID " + id);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+}
