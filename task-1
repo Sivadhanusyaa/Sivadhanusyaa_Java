@@ -1,0 +1,37 @@
+CREATE DATABASE IF NOT EXISTS Employee;
+USE Employee;
+
+CREATE TABLE IF NOT EXISTS Details (
+    ID          INT PRIMARY KEY AUTO_INCREMENT,
+    Name        VARCHAR(50) NOT NULL,
+    Skill       VARCHAR(50),
+    Domain      VARCHAR(50),
+    Salary      DECIMAL(10,2),
+    Address     VARCHAR(100),
+    PhoneNumber VARCHAR(15)
+);
+
+INSERT INTO Details (Name, Skill, Domain, Salary, Address, PhoneNumber)
+VALUES ('Arun Kumar', 'Java', 'Software Development', 45000.00, 'Salem, TN', '9876543210');
+
+INSERT INTO Details (Name, Skill, Domain, Salary, Address, PhoneNumber)
+VALUES ('Priya S', 'Python', 'Data Science', 55000.00, 'Coimbatore, TN', '9123456780');
+
+INSERT INTO Details (Name, Skill, Domain, Salary, Address, PhoneNumber)
+VALUES ('Karthik R', 'SQL', 'Database Admin', 40000.00, 'Chennai, TN', '9988776655');
+
+SELECT * FROM Details;
+
+SELECT * FROM Details WHERE ID = 1;
+
+SELECT Name, Skill, Salary FROM Details WHERE Salary > 40000;
+
+UPDATE Details
+SET Salary = 48000.00, Domain = 'Full Stack Development'
+WHERE ID = 1;
+
+SELECT * FROM Details WHERE ID = 1;
+
+DELETE FROM Details WHERE ID = 3;
+
+SELECT * FROM Details;
